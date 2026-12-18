@@ -1,0 +1,35 @@
+{
+  "version": "4.0.0",
+  "generatedAt": "2026-12-18T00:18:06Z",
+  "appearance": {
+    "file": "calradia-atelier-appearance-4.0.0.zip",
+    "bytes": 92067188,
+    "sha256": "a39a262d09c5cd1ab60eeae0503ebd74ca34c3ac74c24d3dc470ded90a53a202",
+    "summary": {
+      "models": 275,
+      "textures": 70,
+      "uiFiles": 321,
+      "envFiles": 1,
+      "skins": 10,
+      "armor": 0
+    }
+  },
+  "equipment": {
+    "file": "calradia-atelier-equipment-4.0.0.zip",
+    "bytes": 1266374655,
+    "sha256": "4e84b2b3b691999e221f434ba284d58a6f681cc6d1482fa2d83d24bcba277c19",
+    "summary": {
+      "armor": 1300,
+      "items": 1903,
+      "craftedItems": 562,
+      "models": 781,
+      "textures": 1459,
+      "modules": [
+        "CalradiaKingdomExpansion",
+        "Native",
+        "NavalDLC",
+        "SandBoxCore"
+      ]
+    }
+  }
+}

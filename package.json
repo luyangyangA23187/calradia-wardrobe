@@ -1,0 +1,27 @@
+{
+  "name": "calradia-wardrobe",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "卡拉迪亚工坊 —— 无需启动《骑马与砍杀 II：霸主》的浏览器捏脸与换装工坊",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 5178",
+    "build": "tsc --noEmit && vite build",
+    "preview": "node tools/serve.mjs",
+    "start": "node tools/serve.mjs --open",
+    "check": "tsc --noEmit",
+    "packs:build": "python tools/build_packages.py",
+    "packs:install": "node tools/install-packs.mjs",
+    "packs:verify": "node tools/verify-packs.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/noto-serif-sc": "5.3.2",
+    "fflate": "0.8.4",
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "@types/three": "0.180.0",
+    "typescript": "5.9.3",
+    "vite": "8.4.4"
+  }
+}

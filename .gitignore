@@ -1,0 +1,29 @@
+node_modules/
+dist/
+public/assets/
+public/packs/
+release/*.zip
+e2e/shots/
+e2e/archive/
+e2e/*.png
+e2e/*.jpg
+e2e/*.json
+e2e/*.txt
+e2e/analyze-*.mjs
+e2e/git-create-*.mjs
+*.log
+!docs/*.log
+.DS_Store
+Thumbs.db
+
+# 本地资产提取、实验中间产物和体量较大的研究数据；
+# 仅精选的研究报告（research/**/*.md）会被强制纳入版本库。
+docs/preview-*.png
+research/
+tools/**/bin/
+tools/**/obj/
+tools/**/lib/
+tools/**/logs/
+tools/**/reports/
+__pycache__/
+*.pyc

@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>GtsLayerExtract</AssemblyName>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Decoder dependencies (GraniteLib metadata reader, BCnEncoder, FastLZ, LZ4, HighPerformance) -->
+    <Reference Include="GraniteLib"><HintPath>lib\GraniteLib.dll</HintPath></Reference>
+    <Reference Include="BCnEncoder"><HintPath>lib\BCnEncoder.dll</HintPath></Reference>
+    <Reference Include="DotFastLZ.Compression"><HintPath>lib\DotFastLZ.Compression.dll</HintPath></Reference>
+    <Reference Include="K4os.Compression.LZ4"><HintPath>lib\K4os.Compression.LZ4.dll</HintPath></Reference>
+    <Reference Include="Microsoft.Toolkit.HighPerformance"><HintPath>lib\Microsoft.Toolkit.HighPerformance.dll</HintPath></Reference>
+    <!-- transitive dependencies of GraniteLib / ImageSharp (copied to the output directory) -->
+    <Reference Include="CommandLine"><HintPath>lib\CommandLine.dll</HintPath></Reference>
+    <Reference Include="SixLabors.Fonts"><HintPath>lib\SixLabors.Fonts.dll</HintPath></Reference>
+    <Reference Include="SixLabors.ImageSharp"><HintPath>lib\SixLabors.ImageSharp.dll</HintPath></Reference>
+    <Reference Include="SixLabors.ImageSharp.Drawing"><HintPath>lib\SixLabors.ImageSharp.Drawing.dll</HintPath></Reference>
+    <Reference Include="SixLabors.ImageSharp.Textures"><HintPath>lib\SixLabors.ImageSharp.Textures.dll</HintPath></Reference>
+    <Reference Include="Syroot.BinaryData"><HintPath>lib\Syroot.BinaryData.dll</HintPath></Reference>
+    <Reference Include="Syroot.BinaryData.Core"><HintPath>lib\Syroot.BinaryData.Core.dll</HintPath></Reference>
+    <Reference Include="Syroot.BinaryData.Memory"><HintPath>lib\Syroot.BinaryData.Memory.dll</HintPath></Reference>
+  </ItemGroup>
+</Project>

@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="zh-CN" data-ready="loading">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0b0907" />
+  <meta name="description" content="卡拉迪亚工坊 V4：使用《骑马与砍杀 II：霸主》1.5.7 原版及 CKE Mod 的真实模型、完整 PBR 贴图、原版 FaceGen 界面与全模块换装资产的离线 Web 捏脸换装工作室。" />
+  <title>卡拉迪亚工坊 · 原版资产捏脸与换装</title>
+</head>
+<body>
+  <div id="app" class="v4-app" data-version="4">
+    <!-- 3D stage (real PBR models use the full viewport behind the native 694×1080 panel). -->
+    <div id="v4-stage-viewport" class="v4-stage">
+      <div class="v4-hud">
+        <div class="v4-brand">
+          <span class="v4-brand-sigil" aria-hidden="true">⚔</span>
+          <span>
+            <b>卡拉迪亚工坊</b>
+            <small id="v4-brand-sub">原版 FaceGen · 真实 PBR 资产 · 全模块换装</small>
+          </span>
+        </div>
+        <div class="v4-hud-actions">
+          <button class="v4-btn" type="button" id="v4-presets-btn" title="载入真实装备数据生成的初始搭配">装备搭配 <span class="v4-count" id="v4-preset-count">18</span></button>
+          <button class="v4-btn" type="button" id="v4-hood" title="打开完整换装抽屉（原版工具条第 7 键）">衣橱</button>
+          <button class="v4-btn v4-btn--gold" type="button" id="v4-export-btn">导出角色卡</button>
+          <button class="v4-btn v4-btn--quiet" type="button" id="v4-help-btn" aria-label="帮助与数据说明">?</button>
+        </div>
+      </div>
+      <div class="v4-status" id="v4-status" aria-live="polite">
+        <span class="v4-status-dot"></span>
+        <span id="v4-status-text">正在读取真实角色资产…</span>
+      </div>
+      <div class="v4-sim-pill" id="v4-sim">原版 PBR · 法线/高光/SSS/IBL</div>
+      <div class="v4-view-rail" role="group" aria-label="镜头">
+        <button class="v4-btn" type="button" data-view="full">全景</button>
+        <button class="v4-btn" type="button" data-view="upper">半身</button>
+        <button class="v4-btn" type="button" data-view="face">面部</button>
+      </div>
+      <div class="v4-helper">拖拽旋转 · 滚轮缩放 · Shift+拖拽平移 · Home 复位</div>
+      <div id="facegen-root" class="v4-facegen"></div>
+    </div>
+
+    <!-- Native wardrobe drawer is mounted in the full viewport so it can cover the FaceGen panel. -->
+    <div id="wardrobe-root"></div>
+    <div id="v4-toasts" class="v4-toasts" aria-live="assertive"></div>
+
+    <!-- Loading veil -->
+    <div id="v4-loading" class="v4-loading" role="status">
+      <div class="v4-loading-card">
+        <span class="v4-loading-crest">⚔</span>
+        <p class="v4-loading-kicker">CALRADIA ATELIER · V4</p>
+        <h1>原版资产捏脸与换装</h1>
+        <p class="v4-loading-stage" id="v4-loading-text">读取原版与 Mod 真实资产目录…</p>
+        <div class="v4-loading-track"><i id="v4-loading-bar"></i></div>
+        <p class="v4-loading-small">1,056 个真实模型 · 1,529 张 PBR 贴图 · 原生 7 页 FaceGen 控件 · 全模块装备</p>
+        <p class="v4-loading-error" id="v4-loading-error" hidden></p>
+      </div>
+    </div>
+
+    <!-- Starter outfits and loadout library -->
+    <div class="v4-overlay" id="v4-preset-layer" hidden>
+      <section class="v4-modal v4-modal--wide" role="dialog" aria-modal="true" aria-labelledby="v4-preset-title">
+        <header class="v4-modal-head">
+          <div>
+            <div class="v4-eyebrow">STARTER LOADOUTS · ALL INSTALLED MODULES</div>
+            <h2 id="v4-preset-title">装备搭配</h2>
+            <p class="v4-modal-sub" id="v4-presets-summary">从真实护甲、披风、护手与腿甲数据中生成的初始搭配；载入后角色会穿上对应真实网格，可继续在衣橱里逐件替换。</p>
+          </div>
+          <button class="v4-close" type="button" data-close-overlay="v4-preset-layer" aria-label="关闭">✕</button>
+        </header>
+        <div class="v4-modal-body">
+          <div id="v4-preset-grid" class="v4-preset-grid"></div>
+        </div>
+        <footer class="v4-modal-foot">
+          <span class="v4-modal-footnote">搭配来自 catalog 的装备 ID；头饰/披风/护肩/上装/护手/腿甲六槽相互独立。原版面部捏脸与性别可继续保留调整。</span>
+        </footer>
+      </section>
+    </div>
+
+    <!-- Portrait + lossless JSON + 128-bit FaceGen code -->
+    <div class="v4-overlay" id="v4-export-layer" hidden>
+      <section class="v4-modal v4-modal--export" role="dialog" aria-modal="true" aria-labelledby="v4-export-title">
+        <header class="v4-modal-head">
+          <div>
+            <div class="v4-eyebrow">PORTRAIT · LOADOUT · NATIVE FACE CODE</div>
+            <h2 id="v4-export-title">导出角色</h2>
+            <p class="v4-modal-sub" id="v4-export-meta">正在用真实角色与 PBR 光照渲染…</p>
+          </div>
+          <button class="v4-close" type="button" data-close-overlay="v4-export-layer" aria-label="关闭">✕</button>
+        </header>
+        <div class="v4-modal-body v4-export-body">
+          <div class="v4-export-preview">
+            <img id="v4-export-img" alt="角色卡预览" />
+            <div id="v4-export-loading" class="v4-export-loading">渲染中…</div>
+          </div>
+          <div class="v4-export-side">
+            <div class="v4-export-actions">
+              <button class="v4-btn v4-btn--gold v4-export-main" type="button" id="v4-export-png">下载角色卡 PNG · 900 × 1125</button>
+              <button class="v4-btn" type="button" id="v4-export-json">下载完整方案 JSON（含 128-bit 码）</button>
+              <button class="v4-btn" type="button" id="v4-choose-import">导入方案 JSON</button>
+              <input id="v4-import-file" type="file" accept=".json,application/json" hidden />
+            </div>
+            <div class="v4-export-block">
+              <div class="v4-export-label"><span>原生 FaceGen 128-bit 静态编码</span><button class="v4-link" type="button" id="v4-export-copy">复制</button></div>
+              <code class="v4-code" id="v4-keycode">—</code>
+              <p class="v4-export-note">由游戏 1.5.7 的位布局与量化规则真实计算：63 个 deform 权重、发/须/眉/肤色选择、眼、唇色索引与高度等。它可与面板中的全部数值一起用于后续的游戏侧写回工具；本项目不直接改写游戏存档。</p>
+            </div>
+            <div class="v4-export-block v4-export-facts">
+              <b>方案里真正保存了什么？</b>
+              <span id="v4-export-facts-text">全部 70/71 个原版可见/索引捏脸参数 · 5 个原生护甲槽的完整装备 ID · 真实 PBR 角色预览 · 128-bit 静态码 · 动态 age / weight / build。</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Help / provenance -->
+    <div class="v4-overlay" id="v4-help-layer" hidden>
+      <section class="v4-modal v4-modal--help" role="dialog" aria-modal="true" aria-labelledby="v4-help-title">
+        <header class="v4-modal-head">
+          <div>
+            <div class="v4-eyebrow">ABOUT THE V4 WORKSPACE</div>
+            <h2 id="v4-help-title">这不是示意图，是游戏里的资产</h2>
+            <p class="v4-modal-sub">所有模型、贴图、界面图集与数值都从本机 Mount &amp; Blade II: Bannerlord 1.5.7 及已装模组提取。</p>
+          </div>
+          <button class="v4-close" type="button" data-close-overlay="v4-help-layer" aria-label="关闭">✕</button>
+        </header>
+        <div class="v4-modal-body v4-help-body">
+          <div class="v4-help-grid">
+            <article><b>真实角色</b><span>原版女性/男性头、身、手、脚网格，63 个 FaceGen 形变键；眉毛、睫毛、胡须和发型来自原版及 <em>CKE · Calradia Kingdom Expansion</em> 的附加资产。</span></article>
+            <article><b>原版 PBR 管线</b><span>albedo + 法线 + spec/gloss/ORM + 金属/头发各向异性 + 眼睛双法线 + 皮肤散射 LUT/透射 + ACES/PMREM studio IBL。旧版平面色贴图管线已退役。</span></article>
+            <article><b>完整界面</b><span>692×1080 原版石质右面板、7 个真实图集页签、83×516 工具栏、原版五件式滑杆、真实缩略图与色板。衣橱由同一套衣橱抽屉覆盖全屏，按全部已安装模块筛选。</span></article>
+            <article><b>真实数据</b><span>全量 27 个相关模块的护甲记录汇成 1,300 条衣柜条目（含披风/护肩同源别名）；独立真模型 1,056 个，PBR 纹理 1,529 张。旧版 67 件挑选数据不再作为生产数据。</span></article>
+          </div>
+          <div class="v4-help-keys">
+            <span><kbd>拖拽</kbd> 旋转角色</span><span><kbd>滚轮</kbd> 缩放</span><span><kbd>Shift</kbd> + 拖拽 平移</span><span><kbd>Home</kbd> 复位镜头</span><span><kbd>Ctrl/⌘ Z</kbd> 撤销</span><span><kbd>Ctrl/⌘ Shift Z</kbd> 重做</span><span><kbd>Esc</kbd> 关闭衣橱 / 弹层</span>
+          </div>
+          <div class="v4-note"><strong>边界说明：</strong>这是浏览器里的离线角色工作室。128-bit 码与完整参数、装备 ID 均按游戏真实位布局导出；直接写回游戏存档需要游戏侧写回 mod，本项目没有声称已验证内存回写。原版 <em>皮肤贴图 / 牙齿贴图 / 战纹</em> 的数值与选择已全量进入面板与导出；当前 PBR 材质包对这三类主要是参数与选择记录，贴图/贴花渲染受本次提取范围限制。</div>
+        </div>
+      </section>
+    </div>
+  </div>
+  <script type="module" src="/src/mainV4.ts"></script>
+</body>
+</html>
